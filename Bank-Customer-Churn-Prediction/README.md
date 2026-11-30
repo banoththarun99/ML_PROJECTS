@@ -172,6 +172,53 @@ This project successfully predicts customer churn using machine learning techniq
 
 ---
 
+---
+
+## Model Deployment
+
+After completing the model training and evaluation, I also developed a simple web application using Streamlit to make the Bank Customer Churn Prediction model easy to use.
+
+The application allows users to enter customer details and check whether a customer is likely to leave the bank or continue using its services.
+
+### Application Features
+- Enter customer information through a simple interface.
+- Predict whether a customer is likely to churn.
+- Display the prediction using the trained machine learning model.
+- Use the existing Random Forest model without training it again.
+
+### How to Run the Application
+
+First, install the required libraries:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Then run the Streamlit application:
+
+```bash
+python -m streamlit run app.py
+```
+
+Once the application starts, open `http://localhost:8501` in your browser.
+
+### Technologies Used
+- Python
+- Streamlit
+- Pandas
+- NumPy
+- Scikit-learn
+- Joblib
+
+### Model Used
+Random Forest Classifier
+
+**Saved Model:** `models/best_model.pkl`
+
+### Deployment
+The application is prepared for deployment using Streamlit Community Cloud.
+
+
 ## Author
 
 Banoth Tharun
