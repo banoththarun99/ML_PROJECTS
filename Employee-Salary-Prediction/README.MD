@@ -1,337 +1,192 @@
-# Employee Salary Prediction Using Machine Learning
+# Indian Employee Salary Prediction
 
-## Overview
+A Machine Learning project that predicts the estimated annual salary of employees in India based on job title, role family, seniority, experience level, and city.
 
-Employee compensation depends on multiple factors such as professional experience, education, technical skills, job role, company size, and location. Accurately estimating salary can help organizations make data-driven decisions during hiring, compensation planning, and workforce analysis.
+The project uses multiple regression algorithms, compares their performance, and automatically selects the best-performing model for salary prediction. A Streamlit web application provides an interactive interface for users.
 
-This project builds a machine learning regression system that predicts employee salaries based on various employee attributes. Multiple regression algorithms are trained, evaluated, and compared to identify the best-performing model.
+## Project Demo
 
-The final model can estimate an employee's expected salary using their professional profile information.
+The application allows users to enter employee details and receive an estimated annual salary in Indian Rupees (INR).
 
----
+**Sample Prediction:**
 
-# Business Problem
+- Estimated Annual Salary: ₹5,77,701.04
+- Selected Model: Random Forest Regressor
 
-Organizations often need accurate salary estimation while hiring new employees or reviewing compensation structures.
+*Note: This is an estimated salary based on the dataset, not a guaranteed salary offer.*
 
-The objective of this project is:
+## Project Objectives
 
-> To develop a machine learning model that predicts employee salary based on employee experience, skills, education, role, and other relevant factors.
+- Analyze Indian employee salary data.
+- Clean and preprocess the dataset.
+- Perform feature engineering and categorical encoding.
+- Train and compare multiple regression models.
+- Evaluate model performance using regression metrics.
+- Save the best-performing model.
+- Deploy the model using Streamlit.
 
----
+## Technologies Used
 
-# Machine Learning Problem
+- **Programming Language:** Python
+- **Data Analysis:** Pandas, NumPy
+- **Machine Learning:** Scikit-learn, XGBoost
+- **Data Visualization:** Matplotlib
+- **Model Persistence:** Joblib
+- **Web Application:** Streamlit
+- **Development Environment:** Visual Studio Code
 
-This is a **Supervised Machine Learning Regression Problem**.
+## Dataset
 
-### Target Variable
+The project uses an Indian salary dataset containing employee job and salary information.
 
-```
-salary_bdt
-```
+**Important columns:**
 
-The model predicts the continuous salary value of an employee.
-
----
-
-# Dataset Description
-
-The dataset contains employee professional and demographic information.
-
-## Features
-
-### Numerical Features
-
-| Feature                           | Description                     |
-| --------------------------------- | ------------------------------- |
-| age                               | Employee age                    |
-| experience_years                  | Total years of experience       |
-| skills_count                      | Number of technical skills      |
-| certifications                    | Number of certifications        |
-| worked_remote                     | Remote working status           |
-| last_promotion_years_ago          | Time since last promotion       |
-| recent_project_description_length | Recent project description size |
-
-
-### Categorical Features
-
-| Feature | Description |
+| Column | Description |
 |---|---|
-| gender | Employee gender |
-| education | Educational qualification |
-| role_seniority | Job seniority level |
-| company_size | Organization size |
-| location_tier | Work location category |
+| job_title | Employee job title |
+| role_family | Job category |
+| seniority | Employee seniority level |
+| experience_band | Experience range |
+| city | Employee work location |
+| salary_mid_inr | Target salary in INR |
 
-### Target
+- Original records: 12,958
+- Records after cleaning: 12,906
+- Records retained after feature engineering: 12,906
+- Target variable: `salary_mid_inr`
 
-```
-salary_bdt
-```
+## Project Workflow
 
----
+1. **Data Cleaning:** Handle missing values, duplicates, and invalid salary records.
+2. **Feature Engineering:** Group rare categorical values and apply one-hot encoding.
+3. **Model Training:** Train four regression algorithms.
+4. **Model Evaluation:** Compare models using R², MAE, and RMSE.
+5. **Best Model Selection:** Automatically save the best-performing model.
+6. **Deployment:** Build an interactive Streamlit application.
 
-# Project Workflow
+## Machine Learning Algorithms
 
-The project follows a complete machine learning workflow:
+The following algorithms were trained and compared:
 
-```
-Data Collection
-      |
-Data Cleaning
-      |
-Exploratory Data Analysis
-      |
-Feature Engineering
-      |
-Data Preprocessing
-      |
-Model Training
-      |
-Model Evaluation
-      |
-Model Saving
-      |
-Salary Prediction
-```
+- Linear Regression
+- Decision Tree Regressor
+- Random Forest Regressor
+- XGBoost Regressor
 
----
+## Model Performance
 
-# Data Processing
+The models were evaluated using an 80:20 train-test split.
 
-## 1. Data Cleaning
+| Model | R² Score | MAE (INR) |
+|---|---:|---:|
+| Linear Regression | 0.3272 | ₹5,86,988.46 |
+| Decision Tree | 0.2877 | ₹5,85,021.14 |
+| Random Forest | **0.3502** | ₹5,62,716.80 |
+| XGBoost | 0.3361 | ₹5,62,627.63 |
 
-The dataset was cleaned by performing:
+**Selected Model: Random Forest Regressor**
 
-- Dataset structure analysis
-- Missing value detection
-- Missing value handling
-    - Numerical features → Median imputation
-    - Categorical features → Mode imputation
-- Duplicate record checking
-- Duplicate removal
-- Target variable analysis
+Random Forest achieved the highest R² score among the four tested models.
 
+- R² Score: 0.3502
+- MAE: ₹5,62,716.80
+- RMSE: ₹10,26,347.66
 
----
+The evaluation results indicate that the model has room for improvement. Predictions should be treated as estimates.
 
-## 2. Feature Engineering
+## Project Structure
 
-Machine learning models require numerical inputs, therefore categorical features were transformed.
-
-Techniques applied:
-
-- Binary Encoding
-    - Gender
-
-- One-Hot Encoding
-    - Education
-    - Role Seniority
-    - Company Size
-    - Location Tier
-
-
-Dataset transformation:
-
-```
-Before Encoding:
-Rows    : 2000
-Columns : 15
-
-
-After Encoding:
-Rows    : 2000
-Columns : 27
-```
-
----
-
-# Machine Learning Models
-
-The following regression algorithms were trained and compared:
-
-1. Linear Regression
-
-2. Decision Tree Regressor
-
-3. Random Forest Regressor
-
-4. XGBoost Regressor
-
-
----
-
-# Model Evaluation
-
-Since this is a regression problem, the following metrics were used:
-
-## R² Score
-
-Measures how well the model explains the variation in salary prediction.
-
-Higher value indicates better performance.
-
----
-
-## Mean Absolute Error (MAE)
-
-Measures the average difference between actual and predicted salary.
-
-Lower value indicates better performance.
-
----
-
-## Root Mean Squared Error (RMSE)
-
-Measures prediction error and penalizes larger mistakes.
-
-Lower value indicates better performance.
-
----
-
-| Model             | R² Score | MAE       | RMSE      |
-| ----------------- | -------- | --------- | --------- |
-| Linear Regression | 74.61%   | 12,828.81 | 28,290.80 |
-| Decision Tree     | 38.15%   | 22,177.58 | 44,155.68 |
-| Random Forest     | 70.21%   | 14,697.59 | 30,644.85 |
-| XGBoost           | 69.90%   | 14,096.64 | 30,802.07 |
-
-
----
-
-# Final Model Selection
-
-## Selected Model: Linear Regression
-
-Linear Regression achieved the highest R² Score among all evaluated models and provided the lowest prediction error.
-
-| Metric   | Value         |
-| -------- | ------------- |
-| R² Score | 74.61%        |
-| MAE      | 12,828.81 BDT |
-| RMSE     | 28,290.80 BDT |
-
-
-The model was selected as the final salary prediction model.
-
-# Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-Learn
-- XGBoost
-- Joblib
-
-
----
-
-# Installation and Usage
-
-## Clone Repository
-
-```bash
-git clone <https://github.com/banoththarun99/ML_PROJECTS>
-```
-
----
-
-## Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Run Data Cleaning
-
-```bash
-python src/data_cleaning.py
-```
-
----
-
-## Run Feature Engineering
-
-```bash
-python src/feature_engineering.py
-```
-
----
-
-## Train Machine Learning Models
-
-```bash
-python src/train_model.py
-```
-
----
-
-## Evaluate Model
-
-```bash
-python src/evaluation.py
-```
-
----
-
-## Predict Salary
-
-```bash
-python src/prediction.py
-```
-
----
-
-# Model Output
-
-The project generates:
-
-```
-models/
+```text
+Employee-Salary-Prediction/
 │
-├── best_model.pkl
-└── scaler.pkl
+├── app.py
+│
+├── data/
+│   ├── salary_dataset.csv
+│   ├── cleaned_salary.csv
+│   └── processed_salary.csv
+│
+├── models/
+│   ├── best_model.pkl
+│   └── feature_columns.pkl
+│
+├── output/
+│   ├── actual_vs_predicted.png
+│   └── residual_plot.png
+│
+├── src/
+│   ├── data_cleaning.py
+│   ├── feature_engineering.py
+│   ├── train_model.py
+│   └── evaluation.py
+│
+└── README.md
 ```
 
-These files are used for making future salary predictions without retraining the model.
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+### 2. Navigate to the Project Folder
+
+```bash
+cd Employee-Salary-Prediction
+```
+
+### 3. Install Required Libraries
+
+```bash
+pip install pandas numpy scikit-learn xgboost matplotlib joblib streamlit
+```
+
+### 4. Run the Streamlit Application
+
+```bash
+python -m streamlit run app.py
+```
+
+The application will open in your browser, usually at:
+
+```text
+http://localhost:8501
+```
+
+## How to Use the Application
+
+1. Open the Streamlit application.
+2. Select the employee's job title.
+3. Select the role family.
+4. Choose the seniority level.
+5. Select the experience band.
+6. Choose the city.
+7. Click **Predict Salary**.
+8. View the estimated annual salary in INR.
+
+## Model Evaluation Visualizations
+
+The project generates the following evaluation plots:
+
+- Actual vs Predicted Salary
+- Residual Analysis
+
+These visualizations help understand model performance and prediction errors.
+
+## Future Improvements
+
+- Improve model accuracy through hyperparameter tuning.
+- Explore additional relevant employee features.
+- Test advanced regression algorithms.
+- Improve the Streamlit interface.
+- Deploy the application to a cloud platform.
+
+## Author
+
+Developed as a Machine Learning project to demonstrate data preprocessing, feature engineering, regression modeling, model evaluation, and application deployment.
 
 ---
 
-# Key Learnings
-
-Through this project, the following machine learning concepts were implemented:
-
-- Data preprocessing
-- Missing value handling
-- Feature engineering
-- Categorical encoding
-- Regression model development
-- Model comparison
-- Performance evaluation
-- Model serialization using Joblib
-
-
----
-
-# Future Improvements
-
-Possible improvements:
-
-- Hyperparameter tuning
-- Advanced feature selection
-- Additional employee attributes
-- Deployment using Streamlit
-- REST API development
-- Cloud deployment using MLOps practices
-
-
----
-
-# Author
-
-**Banoth Tharun**
-
-B.Tech - Artificial Intelligence and Data Science
+**Disclaimer:** Salary predictions are based on the available dataset and should not be considered official salary estimates or employment guarantees.
