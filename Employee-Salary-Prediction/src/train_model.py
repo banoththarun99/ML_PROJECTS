@@ -1,152 +1,263 @@
-# importing libraries
+# importing the libraries
 import pandas as pd
 import joblib
-from pathlib import Path
+import os
+import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LinearRegression
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
-from xgboost import XGBRegressor
-from sklearn.metrics import r2_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import ConfusionMatrixDisplay
 
-# Paths
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_PATH = BASE_DIR / "data" / "processed_salary.csv"
-MODEL_PATH = BASE_DIR / "models" / "best_model.pkl"
-SCALER_PATH = BASE_DIR / "models" / "scaler.pkl"
-(BASE_DIR / "models").mkdir(exist_ok=True)
- 
-# Load Data
-df = pd.read_csv(DATA_PATH)
-print("Dataset Loaded")
-print(df.head())
-
-print("\nDATA CHECK IN TRAIN MODEL")
-print(df.shape)
-
-print("\nColumns:")
-print(df.columns)
-
-print("\nMissing Values:")
-print(df.isnull().sum())
-
-# Remove Unwanted Columns
-remove_columns = ["survey_date","recent_note"]
-for col in remove_columns:
-    if col in df.columns:
-        df.drop(col,axis=1,inplace=True)
-
-# Features and Target
-X = df.drop("salary_bdt",axis=1)
-y = df["salary_bdt"]
-
-# Train Test Split
-X_train, X_test, y_train, y_test = train_test_split(X,y,test_size=0.2,random_state=42)
-
-# Scaling
-scaler = StandardScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform( X_test)
-joblib.dump(
-    scaler,
-    SCALER_PATH
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score
 )
-print("Scaler Saved")
 
-# Models
+from xgboost import XGBClassifier
+
+# LOAD DATA
+df = pd.read_csv(
+    "data/processed_churn.csv"
+)
+
+print("Dataset Loaded Successfully")
+
+# FEATURES AND TARGET
+X = df.drop(
+    ["Exited", "Complain"],
+    axis=1
+)
+
+y = df["Exited"]
+
+# TRAIN TEST SPLIT
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# CREATE MODELS
 models = {
-"Linear Regression":
-LinearRegression(),
-"Decision Tree":
-DecisionTreeRegressor(
-    random_state=42
-),
-"Random Forest":
-RandomForestRegressor(
-    n_estimators=100,
-    random_state=42
-),
-"XGBoost":
-XGBRegressor(
-    n_estimators=100,
-    learning_rate=0.05,
-    random_state=42
-)
+
+    "Logistic Regression":
+    LogisticRegression(
+        max_iter=1000
+    ),
+
+
+    "Decision Tree":
+    DecisionTreeClassifier(
+        random_state=42
+    ),
+
+
+    "Random Forest":
+    RandomForestClassifier(
+        n_estimators=300,
+        class_weight="balanced",
+        random_state=42
+    ),
+
+
+    "XGBoost":
+    XGBClassifier(
+        n_estimators=300,
+        learning_rate=0.05,
+        random_state=42
+    )
 }
 
-# Training
-from sklearn.metrics import (
-    r2_score,
-    mean_absolute_error,
-    mean_squared_error
-)
-import numpy as np
+# MODEL TRAINING
+results = []
 
+best_model = None
+best_f1 = 0
 
-# Training
-results = {}
-trained_models = {}
 
 for name, model in models.items():
 
-    print("\nTraining", name)
+    print("\nTraining:", name)
 
     model.fit(
         X_train,
         y_train
     )
 
-    prediction = model.predict(
+
+    y_pred = model.predict(
         X_test
     )
 
 
-    r2 = r2_score(
+    accuracy = accuracy_score(
         y_test,
-        prediction
+        y_pred
     )
 
-    mae = mean_absolute_error(
+    precision = precision_score(
         y_test,
-        prediction
+        y_pred
     )
 
-    rmse = np.sqrt(
-        mean_squared_error(
-            y_test,
-            prediction
-        )
+    recall = recall_score(
+        y_test,
+        y_pred
+    )
+
+    f1 = f1_score(
+        y_test,
+        y_pred
     )
 
 
-    results[name] = {
-        "R2 Score": r2,
-        "MAE": mae,
-        "RMSE": rmse
-    }
+    results.append([
+        name,
+        accuracy,
+        precision,
+        recall,
+        f1
+    ])
 
 
-    trained_models[name] = model
+    if f1 > best_f1:
+        best_f1 = f1
+        best_model = model
 
-
-    print("R2 Score :", r2)
-    print("MAE      :", mae)
-    print("RMSE     :", rmse)
-    
-# Select Best Model based on R2 Score
-best_model_name = max(
+# MODEL COMPARISON
+results_df = pd.DataFrame(
     results,
-    key=lambda x: results[x]["R2 Score"]
+    columns=[
+        "Model",
+        "Accuracy",
+        "Precision",
+        "Recall",
+        "F1 Score"
+    ]
 )
 
-best_model = trained_models[best_model_name]
 
-print("\nBest Model:")
-print(best_model_name)
-# Save Model
+print("\n========== MODEL COMPARISON ==========")
+
+print(results_df)
+
+# SAVE BEST MODEL
+os.makedirs(
+    "models",
+    exist_ok=True
+)
+
+
 joblib.dump(
     best_model,
-    MODEL_PATH
+    "models/best_model.pkl"
 )
-print("\nModel Saved Successfully")
+
+print("\nBest Model Saved Successfully")
+print("Best F1 Score:", best_f1)
+
+# Predictions using best model
+
+y_pred = best_model.predict(X_test)
+
+# Confusion Matrix
+
+cm = confusion_matrix(
+    y_test,
+    y_pred
+)
+
+disp = ConfusionMatrixDisplay(
+    confusion_matrix=cm
+)
+
+disp.plot()
+
+plt.title(
+    "Confusion Matrix - Best Model"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+    "output/confusion_matrix.png"
+)
+
+plt.show()
+
+print("\nConfusion Matrix Saved Successfully")
+
+
+# CREATE OUTPUT FOLDER
+os.makedirs(
+    "output",
+    exist_ok=True
+)
+
+# MODEL COMPARISON CHART
+results_df.set_index("Model").plot(
+    kind="bar",
+    figsize=(10,6)
+)
+
+plt.title("Model Performance Comparison")
+
+plt.tight_layout()
+
+plt.savefig(
+    "output/model_comparison.png"
+)
+
+plt.close()
+
+# CREATE FEATURE IMPORTANCE DF
+if hasattr(best_model, "feature_importances_"):
+    feature_importances = pd.Series(
+        best_model.feature_importances_,
+        index=X.columns
+    )
+
+    importance_df = pd.DataFrame(
+        {
+            "Feature": feature_importances.index,
+            "Importance": feature_importances.values
+        }
+    ).sort_values(
+        by="Importance",
+        ascending=False
+    )
+else:
+    importance_df = pd.DataFrame(
+        columns=["Feature", "Importance"]
+    )
+
+# Top 10 features
+if not importance_df.empty:
+    top_features = importance_df.head(10)
+
+    plt.figure(figsize=(10, 6))
+
+    plt.barh(
+        top_features["Feature"],
+        top_features["Importance"]
+    )
+
+    plt.title("Top Feature Importance")
+    plt.xlabel("Importance Score")
+    plt.ylabel("Features")
+
+    plt.tight_layout()
+
+    plt.savefig(
+        "output/feature_importance.png"
+    )
+else:
+    print("Feature importance is not available for the selected best model.")
+
+plt.show()
